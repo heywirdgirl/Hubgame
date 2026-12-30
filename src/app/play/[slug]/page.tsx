@@ -1,11 +1,11 @@
 // src/app/play/[slug]/page.tsx
 // ──────────────────────────────────────────────────────────────
 // Trang chơi game — Client Component
-// generateMetadata (Server) lấy dữ liệu Firestore để tạo SEO
+// generateMetadata (Server) lấy dữ liệu Supabase để tạo SEO
 // Client component load iframe Godot + tăng play count
 // ──────────────────────────────────────────────────────────────
 import { Metadata } from 'next';
-import { getGameBySlug } from '../../../lib/gamesFirestore';
+import { getGameBySlug } from '../../../lib/gamesSupabase';
 import GamePlayerClient from './GamePlayerClient';
 
 interface PlayPageProps {

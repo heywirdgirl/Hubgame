@@ -1,7 +1,7 @@
 // src/app/game/[slug]/page.tsx
 // ──────────────────────────────────────────────────────────────
 // Trang chi tiết game — Server Component
-// generateMetadata tự động lấy dữ liệu từ Firestore theo slug
+// generateMetadata tự động lấy dữ liệu từ Supabase theo slug
 // và tạo đầy đủ <title>, <meta>, Open Graph, Twitter Card
 // ──────────────────────────────────────────────────────────────
 
@@ -9,7 +9,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Play, ArrowLeft, Trophy, Users, Star, Tag, Info } from 'lucide-react';
-import { getGameBySlug, getAllGameSlugs } from '../../../lib/gamesFirestore';
+import { getGameBySlug, getAllGameSlugs } from '../../../lib/gamesSupabase';
 
 // ── Kiểu props ──────────────────────────────────────────────
 interface GamePageProps {

@@ -1,14 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  onAuthStateChanged, signInWithEmailAndPassword,
-  signInWithPopup, GoogleAuthProvider, signOut, User,
-} from 'firebase/auth';
-import { auth } from '../../lib/firebase';
+import type { User } from '@supabase/supabase-js';
+import { getSupabase } from '../../lib/supabase';
 import { Shield, LogOut, Loader2 } from 'lucide-react';
-
-const googleProvider = new GoogleAuthProvider();
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [user, setUser]       = useState<User | null>(null);
@@ -19,18 +14,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
+    const supabase = getSupabase();
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
       setLoading(false);
     });
-    return unsub;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setLoading(false);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
   const handleEmailLogin = async () => {
     setError('');
     setSigningIn(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const { error } = await getSupabase().auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) throw error;
     } catch {
       setError('Email hoặc mật khẩu không đúng');
     } finally {
@@ -42,7 +46,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setError('');
     setSigningIn(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const { error } = await getSupabase().auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/admin`,
+        },
+      });
+      if (error) throw error;
     } catch {
       setError('Đăng nhập Google thất bại');
     } finally {
@@ -142,12 +152,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <span className="font-bold text-sm tracking-wide">HubGame Admin</span>
         </div>
         <div className="flex items-center gap-3">
-          {user.photoURL && (
-            <img src={user.photoURL} alt="" className="w-7 h-7 rounded-full" referrerPolicy="no-referrer" />
+          {user.user_metadata?.avatar_url && (
+            <img src={user.user_metadata.avatar_url} alt="" className="w-7 h-7 rounded-full" referrerPolicy="no-referrer" />
           )}
           <span className="text-zinc-500 text-xs hidden sm:block">{user.email}</span>
           <button
-            onClick={() => signOut(auth)}
+            onClick={() => getSupabase().auth.signOut()}
             className="p-2 bg-zinc-900 hover:bg-zinc-800 rounded-lg transition-colors"
           >
             <LogOut size={14} className="text-zinc-400" />

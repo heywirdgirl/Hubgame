@@ -1,4 +1,4 @@
-// src/app/page.tsx — Trang chủ, lấy data từ Firestore
+// src/app/page.tsx — Trang chủ, lấy data từ Supabase
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -6,7 +6,7 @@ import GameCard from '../components/GameCard';
 import { useGameStore } from '../stores/useGameStore';
 import { Trophy, Gamepad2, Sparkles, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { getAllGames } from '../lib/gamesFirestore';
+import { getAllGames } from '../lib/gamesSupabase';
 import type { GameSummary } from '../types/game';
 
 const HomePage: React.FC = () => {
