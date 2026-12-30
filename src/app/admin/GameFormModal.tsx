@@ -2,13 +2,10 @@
 
 // src/app/admin/GameFormModal.tsx
 // Modal thêm / chỉnh sửa game
-// Khi save lần đầu → Firestore tự tạo collection 'games'
+// Lưu game vào bảng Supabase games
 
 import { useState, useEffect } from 'react';
-import {
-  collection, addDoc, doc, updateDoc, serverTimestamp,
-} from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { getSupabase } from '../../lib/supabase';
 import type { Game, GameStatus } from '../../types/game';
 import { X, Loader2, Save, Wand2, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -114,20 +111,25 @@ export default function GameFormModal({ game, onClose, onSaved }: Props) {
       };
 
       if (isEdit) {
-        // Cập nhật document cũ
-        await updateDoc(doc(db, 'games', game.id), payload);
+        const { error } = await getSupabase()
+          .from('games')
+          .update(payload)
+          .eq('id', game.id);
+        if (error) throw error;
       } else {
-        // Thêm mới → Firestore tự tạo collection 'games' nếu chưa có
-        await addDoc(collection(db, 'games'), {
-          ...payload,
-          created_at: new Date().toISOString(),
-        });
+        const { error } = await getSupabase()
+          .from('games')
+          .insert({
+            ...payload,
+            created_at: new Date().toISOString(),
+          });
+        if (error) throw error;
       }
 
       onSaved();
     } catch (err) {
       console.error(err);
-      setError('Lưu thất bại. Kiểm tra kết nối Firebase.');
+      setError('Lưu thất bại. Kiểm tra kết nối Supabase.');
     } finally {
       setSaving(false);
     }

@@ -44,8 +44,53 @@ A high-performance, SEO-optimized mini-game portal built with Next.js (App Route
    ```
 3. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Cloudflare Workers
+
+The application is configured to build and run on Cloudflare Workers through
+OpenNext. Install dependencies once, then use either local preview or deploy:
+
+```bash
+npm run cf:preview
+npm run cf:deploy
+```
+
+Before the first deploy, authenticate Wrangler and select the intended
+Cloudflare account:
+
+```bash
+npx wrangler login
+npx wrangler whoami
+```
+
+The Worker name is configured as `hubgame` in `wrangler.jsonc`. To use a
+different name, change it in both `name` and `WORKER_SELF_REFERENCE.service`.
+Build output and local Wrangler state are intentionally ignored by Git.
+
+Create the required runtime secrets in Cloudflare and provide the
+`NEXT_PUBLIC_SUPABASE_*` values before building. Public Next.js variables are
+embedded at build time.
+Cloudflare environment variables and custom domains can be managed in the
+Worker's dashboard after deployment.
+
+## Supabase
+
+Create a Supabase project, then add these values to `.env.local`:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"
+```
+
+Apply `supabase/schema.sql` from the Supabase SQL Editor. It creates the
+`games` table, public read policies, admin CRUD policies, and the play-count
+RPC. Add the user UUID that should manage games to `admin_users` after creating
+the first Supabase Auth account.
+
+For Google login, enable Google in Supabase Authentication and add the
+Cloudflare/localhost redirect URL for `/admin`.
+
 ## 🛠️ Tech Stack
-- **Framework:** Next.js 15 (App Router)
+- **Framework:** Next.js 16 (App Router)
 - **Styling:** Tailwind CSS v4
 - **State Management:** Zustand
 - **Animations:** Motion (Framer Motion)

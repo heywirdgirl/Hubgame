@@ -2,13 +2,10 @@
 
 // src/app/admin/page.tsx
 // Trang admin chính: danh sách game + nút thêm/sửa/xoá
-// Khi thêm game đầu tiên → Firestore tự tạo collection 'games'
+// Danh sách game được lưu trong bảng Supabase games
 
 import { useEffect, useState } from 'react';
-import {
-  collection, getDocs, deleteDoc, doc, query, orderBy,
-} from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { getSupabase } from '../../lib/supabase';
 import type { Game } from '../../types/game';
 import {
   Plus, Pencil, Trash2, Loader2, Gamepad2,
@@ -36,11 +33,12 @@ export default function AdminPage() {
   const fetchGames = async () => {
     setLoading(true);
     try {
-      const q = query(collection(db, 'games'), orderBy('created_at', 'desc'));
-      const snap = await getDocs(q);
-      setGames(
-        snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Game, 'id'>) }))
-      );
+      const { data, error } = await getSupabase()
+        .from('games')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      setGames((data ?? []) as Game[]);
     } catch (err) {
       console.error(err);
     } finally {
@@ -53,7 +51,11 @@ export default function AdminPage() {
   const handleDelete = async (game: Game) => {
     if (!confirm(`Xoá game "${game.title}"?`)) return;
     setDeleting(game.id);
-    await deleteDoc(doc(db, 'games', game.id));
+    const { error } = await getSupabase()
+      .from('games')
+      .delete()
+      .eq('id', game.id);
+    if (error) throw error;
     setGames((prev) => prev.filter((g) => g.id !== game.id));
     setDeleting(null);
   };
@@ -130,7 +132,7 @@ export default function AdminPage() {
           <div>
             <p className="text-zinc-400 font-medium">Chưa có game nào</p>
             <p className="text-zinc-600 text-sm mt-1">
-              Nhấn "Thêm game" để tạo game đầu tiên — Firestore sẽ tự tạo collection
+              Nhấn "Thêm game" để tạo game đầu tiên trong Supabase
             </p>
           </div>
           <button

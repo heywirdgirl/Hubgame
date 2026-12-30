@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { useGameStore } from '../../../stores/useGameStore';
 import { ChevronLeft, Trophy, Share2, Maximize2, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { incrementPlayCount } from '../../../lib/gamesFirestore';
+import { incrementPlayCount } from '../../../lib/gamesSupabase';
 import type { Game } from '../../../types/game';
 
 interface GamePlayerClientProps {

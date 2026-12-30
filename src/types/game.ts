@@ -1,5 +1,5 @@
 // ============================================================
-// Kiểu dữ liệu Game đầy đủ — khớp với Firestore Document
+// Kiểu dữ liệu Game đầy đủ — khớp với bảng Supabase games
 // ============================================================
 
 export interface GameSEO {
@@ -26,7 +26,7 @@ export interface GameStats {
 export type GameStatus = 'published' | 'beta' | 'maintenance';
 
 export interface Game {
-  id: string;               // Document ID trong Firestore
+  id: string;               // UUID trong Supabase
   slug: string;             // URL slug, VD: "sudoku-co-dien"
   title: string;            // Tên hiển thị
   category: string;         // Thể loại: "Giải đố", "Logic"...
