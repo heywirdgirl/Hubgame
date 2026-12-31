@@ -31,6 +31,43 @@ function toSlug(str: string) {
 
 const CATEGORIES = ['Giải đố', 'Logic', 'Hành động', 'Arcade', 'Nhập vai', 'Thể thao', 'Chiến thuật', 'Giáo dục'];
 
+function Field({
+  label, value, onChange, placeholder = '', textarea = false,
+  hint = '', required = false,
+}: {
+  label: string; value: string; onChange: (v: string) => void;
+  placeholder?: string; textarea?: boolean; hint?: string; required?: boolean;
+}) {
+  const inputClass =
+    'w-full bg-zinc-800/60 border border-white/8 rounded-xl px-3 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-violet-500/50';
+
+  return (
+    <div className="space-y-1.5">
+      <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+        {label}{required && <span className="text-red-400 ml-1">*</span>}
+      </label>
+      {textarea ? (
+        <textarea
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          rows={3}
+          className={`${inputClass} resize-none`}
+        />
+      ) : (
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={inputClass}
+        />
+      )}
+      {hint && <p className="text-zinc-600 text-[11px]">{hint}</p>}
+    </div>
+  );
+}
+
 export default function GameFormModal({ game, onClose, onSaved }: Props) {
   const isEdit = !!game;
   const [saving, setSaving] = useState(false);
@@ -136,37 +173,6 @@ export default function GameFormModal({ game, onClose, onSaved }: Props) {
   };
 
   // ── Input component helper ────────────────────────────────
-  const Field = ({
-    label, value, onChange, placeholder = '', textarea = false,
-    hint = '', required = false,
-  }: {
-    label: string; value: string; onChange: (v: string) => void;
-    placeholder?: string; textarea?: boolean; hint?: string; required?: boolean;
-  }) => (
-    <div className="space-y-1.5">
-      <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-        {label}{required && <span className="text-red-400 ml-1">*</span>}
-      </label>
-      {textarea ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          rows={3}
-          className="w-full bg-zinc-800/60 border border-white/8 rounded-xl px-3 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-violet-500/50 resize-none"
-        />
-      ) : (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className="w-full bg-zinc-800/60 border border-white/8 rounded-xl px-3 py-2.5 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-violet-500/50"
-        />
-      )}
-      {hint && <p className="text-zinc-600 text-[11px]">{hint}</p>}
-    </div>
-  );
 
   return (
     <motion.div
