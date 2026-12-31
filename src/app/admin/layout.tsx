@@ -15,6 +15,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [error, setError]     = useState('');
   const [signingIn, setSigningIn] = useState(false);
 
+	const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+
+useEffect(() => {
+  if (!user) { setIsAdmin(null); return; }
+  getSupabase()
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', user.id)
+    .maybeSingle()
+    .then(({ data }) => setIsAdmin(!!data));
+}, [user?.id]);
+
   useEffect(() => {
     const supabase = getSupabase();
     supabase.auth.getSession().then(({ data }) => {
@@ -143,6 +155,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
+
+	if (isAdmin === null) {
+  return <div className="min-h-screen bg-[#0a0a0f]" />;
+}
+
+if (!isAdmin) {
+  return (
+    <div className="min-h-screen bg-[#0a0a0f] text-white flex flex-col items-center justify-center gap-4">
+      <p>You don&apos;t have admin access.</p>
+      <button
+        onClick={() => getSupabase().auth.signOut()}
+        className="px-4 py-2 bg-zinc-800 rounded-xl"
+      >
+        Sign out
+      </button>
+    </div>
+  );
+}
   // ── Admin shell ───────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-white">
